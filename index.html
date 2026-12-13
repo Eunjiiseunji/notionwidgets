@@ -6,7 +6,6 @@
 <title>Clock & Hourglass Timer</title>
 <style>
   :root {
-    /* パレット */
     --cafe: #4C3D19;
     --kombu: #354024;
     --moss: #869063;
@@ -17,23 +16,17 @@
   * { box-sizing: border-box; }
 
   body {
-    margin: 0; padding: 20px 14px;
+    margin: 0; padding: 24px 14px;
     background: var(--moss);
     font-family: "Georgia", "Yu Mincho", "Hiragino Mincho ProN", serif;
     color: var(--cafe);
+    min-height: 100vh;
   }
 
-  /* 2つのカードを横並び（幅が狭いと自動で折り返し） */
-  .wrap {
-    display: flex; flex-wrap: wrap;
-    justify-content: center; align-items: flex-start;
-    gap: 28px;
-  }
-
-  /* ---- 時計：メモ帳風 ---- */
+  /* ---- メモ帳（背景の紙） ---- */
   .memo {
     position: relative;
-    width: 300px; max-width: 100%;
+    max-width: 680px; margin: 0 auto;
     background-color: var(--bone);
     background-image: repeating-linear-gradient(
       to bottom,
@@ -41,16 +34,15 @@
       rgba(76, 61, 25, .12) 27px, rgba(76, 61, 25, .12) 28px
     );
     border-radius: 4px;
-    padding: 22px 16px 18px;
-    box-shadow: 0 6px 14px rgba(53, 64, 36, .25), 0 1px 2px rgba(0,0,0,.15);
-    transform: rotate(-1deg);
-    text-align: center;
+    padding: 40px 20px 36px;
+    box-shadow: 0 8px 18px rgba(53, 64, 36, .3), 0 1px 2px rgba(0,0,0,.15);
+    transform: rotate(-.6deg);
   }
   /* マスキングテープ（右上） */
   .memo::before {
     content: "";
-    position: absolute; top: -12px; right: 22px;
-    width: 88px; height: 26px;
+    position: absolute; top: -12px; right: 28px;
+    width: 96px; height: 28px;
     background: rgba(207, 187, 153, .85);
     transform: rotate(6deg);
     box-shadow: 0 1px 2px rgba(0,0,0,.08);
@@ -63,14 +55,29 @@
     );
   }
 
-  #clock-svg { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+  .wrap {
+    display: flex; flex-wrap: wrap;
+    justify-content: center; align-items: flex-start;
+    gap: 28px;
+  }
+
+  /* ---- 時計（前のバージョンの文字盤） ---- */
+  .clock-card {
+    width: 300px; max-width: 100%;
+    text-align: center;
+  }
+  #clock-svg {
+    width: 100%; max-width: 280px; display: block; margin: 0 auto;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(53, 64, 36, .2);
+  }
   #date {
-    margin-top: 8px; font-size: .85rem; letter-spacing: .1em;
+    margin-top: 8px; font-size: .9rem; letter-spacing: .08em;
     color: var(--kombu);
   }
-  svg text { font-family: "Georgia", serif; font-weight: bold; fill: var(--kombu); }
+  svg text { font-family: "Georgia", serif; font-weight: bold; fill: var(--cafe); }
 
-  /* ---- 砂時計タイマー：Kombu Green のカード ---- */
+  /* ---- 砂時計タイマー ---- */
   .timer {
     width: 300px; max-width: 100%;
     background: var(--kombu);
@@ -82,7 +89,6 @@
   }
   #hourglass { width: 120px; height: 170px; display: block; margin: 0 auto; }
 
-  /* 時間入力 */
   .time-edit {
     display: flex; justify-content: center; align-items: center;
     gap: 4px; margin: 10px 0 4px;
@@ -128,65 +134,67 @@
 </head>
 <body>
 
-<div class="wrap">
+<div class="memo">
+  <div class="wrap">
 
-  <!-- 時計（メモ帳風） -->
-  <div class="memo">
-    <svg id="clock-svg" viewBox="0 0 300 300" aria-label="analog clock">
-      <g id="marks"></g>
-      <line id="hour" x1="150" y1="150" x2="150" y2="92"
-            stroke="var(--cafe)" stroke-width="7" stroke-linecap="round"/>
-      <line id="minute" x1="150" y1="150" x2="150" y2="62"
-            stroke="var(--kombu)" stroke-width="4.5" stroke-linecap="round"/>
-      <circle cx="150" cy="150" r="9" fill="var(--kombu)"/>
-    </svg>
-    <div id="date"></div>
-  </div>
+    <!-- 時計 -->
+    <div class="clock-card">
+      <svg id="clock-svg" viewBox="0 0 300 300" aria-label="analog clock">
+        <circle cx="150" cy="150" r="148" fill="#f0e4cd"/>
+        <g id="marks"></g>
+        <line id="hour" x1="150" y1="150" x2="150" y2="92"
+              stroke="var(--cafe)" stroke-width="7" stroke-linecap="round"/>
+        <line id="minute" x1="150" y1="150" x2="150" y2="62"
+              stroke="var(--cafe)" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="150" cy="150" r="9" fill="var(--cafe)"/>
+      </svg>
+      <div id="date"></div>
+    </div>
 
-  <!-- 砂時計タイマー -->
-  <div class="timer">
-    <svg id="hourglass" viewBox="0 0 160 220">
-      <defs>
-        <clipPath id="topClip"><rect id="topRect" x="0" y="20" width="160" height="80"/></clipPath>
-        <clipPath id="botClip"><rect id="botRect" x="0" y="120" width="160" height="80"/></clipPath>
-      </defs>
-      <rect x="18" y="4" width="124" height="12" rx="6" fill="var(--tan)"/>
-      <rect x="18" y="204" width="124" height="12" rx="6" fill="var(--tan)"/>
-      <path d="M30 16 L130 16 L80 100 L130 204 L30 204 L80 120 Z"
-            fill="rgba(229,215,196,.08)" stroke="var(--tan)" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="30,16 130,16 80,100" fill="var(--tan)" clip-path="url(#topClip)"/>
-      <polygon points="80,120 130,204 30,204" fill="var(--moss)" clip-path="url(#botClip)"/>
-      <line id="stream" x1="80" y1="100" x2="80" y2="120"
-            stroke="var(--tan)" stroke-width="3" stroke-linecap="round" opacity="0"/>
-    </svg>
+    <!-- 砂時計タイマー -->
+    <div class="timer">
+      <svg id="hourglass" viewBox="0 0 160 220">
+        <defs>
+          <clipPath id="topClip"><rect id="topRect" x="0" y="20" width="160" height="80"/></clipPath>
+          <clipPath id="botClip"><rect id="botRect" x="0" y="120" width="160" height="80"/></clipPath>
+        </defs>
+        <rect x="18" y="4" width="124" height="12" rx="6" fill="var(--tan)"/>
+        <rect x="18" y="204" width="124" height="12" rx="6" fill="var(--tan)"/>
+        <path d="M30 16 L130 16 L80 100 L130 204 L30 204 L80 120 Z"
+              fill="rgba(229,215,196,.08)" stroke="var(--tan)" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="30,16 130,16 80,100" fill="var(--tan)" clip-path="url(#topClip)"/>
+        <polygon points="80,120 130,204 30,204" fill="var(--moss)" clip-path="url(#botClip)"/>
+        <line id="stream" x1="80" y1="100" x2="80" y2="120"
+              stroke="var(--tan)" stroke-width="3" stroke-linecap="round" opacity="0"/>
+      </svg>
 
-    <!-- 時・分・秒の入力欄 -->
-    <div class="time-edit">
-      <div class="unit">
-        <input class="num" id="inH" type="text" inputmode="numeric" maxlength="2" value="00">
-        <span class="label">時</span>
+      <div class="time-edit">
+        <div class="unit">
+          <input class="num" id="inH" type="text" inputmode="numeric" maxlength="2" value="00">
+          <span class="label">時</span>
+        </div>
+        <div class="colon">:</div>
+        <div class="unit">
+          <input class="num" id="inM" type="text" inputmode="numeric" maxlength="3" value="10">
+          <span class="label">分</span>
+        </div>
+        <div class="colon">:</div>
+        <div class="unit">
+          <input class="num" id="inS" type="text" inputmode="numeric" maxlength="2" value="00">
+          <span class="label">秒</span>
+        </div>
       </div>
-      <div class="colon">:</div>
-      <div class="unit">
-        <input class="num" id="inM" type="text" inputmode="numeric" maxlength="3" value="10">
-        <span class="label">分</span>
-      </div>
-      <div class="colon">:</div>
-      <div class="unit">
-        <input class="num" id="inS" type="text" inputmode="numeric" maxlength="2" value="00">
-        <span class="label">秒</span>
+
+      <div id="status"></div>
+
+      <input type="range" id="slider" min="1" max="120" value="10">
+      <div class="row">
+        <button class="main" id="toggleBtn">スタート</button>
+        <button class="sub" id="resetBtn">リセット</button>
       </div>
     </div>
 
-    <div id="status"></div>
-
-    <input type="range" id="slider" min="1" max="120" value="10">
-    <div class="row">
-      <button class="main" id="toggleBtn">スタート</button>
-      <button class="sub" id="resetBtn">リセット</button>
-    </div>
   </div>
-
 </div>
 
 <script>
@@ -208,7 +216,7 @@
       const r = 128;
       const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       marks.insertAdjacentHTML("beforeend",
-        `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--moss)"/>`);
+        `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--cafe)"/>`);
     }
   }
   const hourHand = document.getElementById("hour");
@@ -238,17 +246,15 @@
   const botRect = document.getElementById("botRect");
   const stream  = document.getElementById("stream");
 
-  const MAX_SEC = 99 * 3600 + 59 * 60 + 59;  // 最大 99:59:59
+  const MAX_SEC = 99 * 3600 + 59 * 60 + 59;
   let total = 10 * 60, remaining = total, timerId = null;
 
-  // 秒数 ⇄ 時・分・秒
   function splitSec(sec) {
     return { h: Math.floor(sec / 3600), m: Math.floor((sec % 3600) / 60), s: sec % 60 };
   }
   function joinSec(h, m, s) { return h * 3600 + m * 60 + s; }
   function clampSec(sec) { return Math.max(1, Math.min(MAX_SEC, sec)); }
 
-  // 砂の描画
   function drawSand() {
     const ratio = total > 0 ? remaining / total : 0;
     const topH = 80 * ratio;
@@ -259,7 +265,6 @@
     botRect.setAttribute("height", botH);
   }
 
-  // 表示（入力欄とスライダー）を更新
   function showTime(sec) {
     const t = splitSec(sec);
     inH.value = pad(t.h);
@@ -273,7 +278,6 @@
     drawSand();
   }
 
-  // 設定値を反映（停止中のみ）
   function setTotal(sec) {
     total = remaining = clampSec(sec);
     statusEl.textContent = "";
@@ -286,7 +290,6 @@
     [inH, inM, inS, slider].forEach(el => el.disabled = locked);
   }
 
-  // 入力欄の値から秒数を読み取る
   function readInputs() {
     const h = parseInt(inH.value, 10) || 0;
     const m = parseInt(inM.value, 10) || 0;
@@ -294,13 +297,11 @@
     return joinSec(h, m, s);
   }
 
-  // 入力欄の確定（Enter・フォーカスが外れたとき）
   function commitInputs() {
     if (isRunning()) return;
     setTotal(readInputs());
   }
 
-  // 1単位増減（時：1時間、分：1分、秒：1秒）
   function adjust(input, d) {
     if (isRunning()) return;
     const unit = input === inH ? "h" : input === inM ? "m" : "s";
@@ -308,7 +309,6 @@
     setTotal(readInputs() + d * step);
   }
 
-  // キーボード入力：数字のみ、Enterで確定、Escで取り消し、↑↓で増減
   [inH, inM, inS].forEach(input => {
     input.addEventListener("focus", () => input.select());
     input.addEventListener("input", () => {
@@ -323,5 +323,52 @@
     input.addEventListener("blur", commitInputs);
   });
 
-  // スライダー（停止中のみ）
-  slider.
+  slider.addEventListener("input", () => {
+    if (isRunning()) return;
+    setTotal(Number(slider.value) * 60);
+  });
+
+  function setRunningUI(running) {
+    lockInputs(running);
+    stream.setAttribute("opacity", running ? 1 : 0);
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (isRunning()) {
+      clearInterval(timerId); timerId = null;
+      setRunningUI(false);
+      toggleBtn.textContent = "再開";
+      return;
+    }
+    if (remaining <= 0) remaining = total;
+    statusEl.textContent = "";
+    timerId = setInterval(tick, 1000);
+    setRunningUI(true);
+    toggleBtn.textContent = "一時停止";
+  });
+
+  function tick() {
+    remaining--;
+    render();
+    if (remaining <= 0) {
+      clearInterval(timerId); timerId = null;
+      setRunningUI(false);
+      inH.value = inM.value = inS.value = "00";
+      statusEl.textContent = "Finish!";
+      toggleBtn.textContent = "スタート";
+    }
+  }
+
+  resetBtn.addEventListener("click", () => {
+    clearInterval(timerId); timerId = null;
+    remaining = total;
+    statusEl.textContent = "";
+    setRunningUI(false);
+    toggleBtn.textContent = "スタート";
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
