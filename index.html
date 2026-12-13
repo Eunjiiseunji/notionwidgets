@@ -32,22 +32,49 @@
   svg text { font-family: "Georgia", serif; font-weight: bold; fill: var(--brown); }
 
   #hourglass { width: 130px; height: 180px; display: block; margin: 0 auto; }
-  #display {
-    font-size: 2.2rem; font-variant-numeric: tabular-nums;
-    letter-spacing: .04em; margin: 8px 0 4px;
+
+  /* 時間入力 */
+  .time-edit {
+    display: flex; justify-content: center; align-items: center;
+    gap: 4px; margin: 10px 0 4px;
   }
+  .unit { display: flex; flex-direction: column; align-items: center; }
+  .unit button.step {
+    width: 36px; height: 26px; padding: 0; border-radius: 8px;
+    background: #cdb8a5; color: var(--brown-dark); font-size: 1rem; line-height: 1;
+  }
+  .unit input.num {
+    width: 62px; height: 52px; text-align: center;
+    font-size: 2rem; font-family: inherit; font-variant-numeric: tabular-nums;
+    border: 2px solid transparent; border-radius: 10px;
+    background: transparent; color: var(--brown-dark);
+    -moz-appearance: textfield;
+  }
+  .unit input.num::-webkit-outer-spin-button,
+  .unit input.num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .unit input.num:hover { background: rgba(255,255,255,.4); }
+  .unit input.num:focus { outline: none; border-color: var(--brown); background: #fff; }
+  .unit .label { font-size: .75rem; opacity: .7; }
+  .colon { font-size: 2rem; color: var(--brown-dark); padding-bottom: 14px; }
+
   .done { color: #b06d52; animation: blink 1s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
+  #status { font-size: .9rem; min-height: 1.2em; opacity: .8; }
 
-  input[type=range] { width: 100%; accent-color: var(--brown); }
+  input[type=range] { width: 100%; accent-color: var(--brown); margin-top: 8px; }
   .row { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-  button {
+  button.main {
     border: none; border-radius: 999px; padding: 8px 18px;
     background: var(--btn); color: #fff; font-size: .95rem;
     font-family: inherit; cursor: pointer;
   }
-  button.sub { background: #cdb8a5; color: var(--brown-dark); }
+  button.sub {
+    border: none; border-radius: 999px; padding: 8px 18px;
+    background: #cdb8a5; color: var(--brown-dark); font-size: .95rem;
+    font-family: inherit; cursor: pointer;
+  }
   button:active { transform: scale(.96); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -71,27 +98,46 @@
       <clipPath id="topClip"><rect id="topRect" x="0" y="20" width="160" height="80"/></clipPath>
       <clipPath id="botClip"><rect id="botRect" x="0" y="120" width="160" height="80"/></clipPath>
     </defs>
-    <!-- 上下の枠 -->
     <rect x="18" y="4" width="124" height="12" rx="6" fill="var(--brown)"/>
     <rect x="18" y="204" width="124" height="12" rx="6" fill="var(--brown)"/>
-    <!-- ガラス -->
     <path d="M30 16 L130 16 L80 100 L130 204 L30 204 L80 120 Z"
           fill="rgba(255,255,255,.35)" stroke="var(--brown)" stroke-width="3" stroke-linejoin="round"/>
-    <!-- 上の砂 -->
     <polygon points="30,16 130,16 80,100" fill="var(--sand)" clip-path="url(#topClip)"/>
-    <!-- 下の砂 -->
     <polygon points="80,120 130,204 30,204" fill="var(--sand-dark)" clip-path="url(#botClip)"/>
-    <!-- 落ちる砂 -->
     <line id="stream" x1="80" y1="100" x2="80" y2="120"
           stroke="var(--sand-dark)" stroke-width="3" stroke-linecap="round" opacity="0"/>
   </svg>
 
-  <div id="display">00:10:00</div>
+  <!-- 時・分・秒の入力欄 -->
+  <div class="time-edit">
+    <div class="unit">
+      <button class="step" data-unit="h" data-d="1" aria-label="時間を増やす">＋</button>
+      <input class="num" id="inH" type="text" inputmode="numeric" maxlength="2" value="00">
+      <button class="step" data-unit="h" data-d="-1" aria-label="時間を減らす">−</button>
+      <span class="label">時</span>
+    </div>
+    <div class="colon">:</div>
+    <div class="unit">
+      <button class="step" data-unit="m" data-d="1" aria-label="分を増やす">＋</button>
+      <input class="num" id="inM" type="text" inputmode="numeric" maxlength="3" value="10">
+      <button class="step" data-unit="m" data-d="-1" aria-label="分を減らす">−</button>
+      <span class="label">分</span>
+    </div>
+    <div class="colon">:</div>
+    <div class="unit">
+      <button class="step" data-unit="s" data-d="1" aria-label="秒を増やす">＋</button>
+      <input class="num" id="inS" type="text" inputmode="numeric" maxlength="2" value="00">
+      <button class="step" data-unit="s" data-d="-1" aria-label="秒を減らす">−</button>
+      <span class="label">秒</span>
+    </div>
+  </div>
+
+  <div id="status"></div>
+
   <input type="range" id="slider" min="1" max="120" value="10">
-  <div><span id="mins">10</span> 分</div>
   <div class="row">
-    <button id="toggleBtn" onclick="toggle()">スタート</button>
-    <button class="sub" onclick="resetTimer()">リセット</button>
+    <button class="main" id="toggleBtn">スタート</button>
+    <button class="sub" id="resetBtn">リセット</button>
   </div>
 </div>
 
@@ -105,34 +151,27 @@
   for (let i = 0; i < 12; i++) {
     const a = (i * 30 - 90) * Math.PI / 180;
     if (i % 3 === 0) {
-      // 12・3・6・9 は数字
       const label = i === 0 ? "12" : String(i / 3 * 3);
       const r = 112;
       const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       marks.insertAdjacentHTML("beforeend",
         `<text x="${x}" y="${y}" font-size="30" text-anchor="middle" dominant-baseline="central">${label}</text>`);
     } else {
-      // それ以外は点
       const r = 128;
       const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       marks.insertAdjacentHTML("beforeend",
         `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--brown)"/>`);
     }
   }
-
   const hourHand = document.getElementById("hour");
   const minHand  = document.getElementById("minute");
   const dateEl   = document.getElementById("date");
-
-  function rotate(el, deg) {
-    el.setAttribute("transform", `rotate(${deg} ${cx} ${cy})`);
-  }
-
+  function rotate(el, deg) { el.setAttribute("transform", `rotate(${deg} ${cx} ${cy})`); }
   function updateClock() {
     const now = new Date();
     const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds();
-    rotate(hourHand, h * 30 + m * 0.5);       // 時針
-    rotate(minHand,  m * 6 + s * 0.1);        // 分針
+    rotate(hourHand, h * 30 + m * 0.5);
+    rotate(minHand,  m * 6 + s * 0.1);
     dateEl.textContent =
       `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}（${DAYS[now.getDay()]}）`;
   }
@@ -141,78 +180,161 @@
 
   // ---- 砂時計タイマー ----
   const slider    = document.getElementById("slider");
-  const display   = document.getElementById("display");
-  const minsLabel = document.getElementById("mins");
   const toggleBtn = document.getElementById("toggleBtn");
-  const topRect   = document.getElementById("topRect");
-  const botRect   = document.getElementById("botRect");
-  const stream    = document.getElementById("stream");
+  const resetBtn  = document.getElementById("resetBtn");
+  const statusEl  = document.getElementById("status");
+  const inH = document.getElementById("inH");
+  const inM = document.getElementById("inM");
+  const inS = document.getElementById("inS");
+  const topRect = document.getElementById("topRect");
+  const botRect = document.getElementById("botRect");
+  const stream  = document.getElementById("stream");
 
+  const MAX_SEC = 99 * 3600 + 59 * 60 + 59;  // 最大 99:59:59
   let total = 10 * 60, remaining = total, timerId = null;
 
-  // 残り割合に応じて砂の量を変える（上の砂は減り、下の砂は増える）
+  // 秒数 ⇄ 時・分・秒
+  function splitSec(sec) {
+    return { h: Math.floor(sec / 3600), m: Math.floor((sec % 3600) / 60), s: sec % 60 };
+  }
+  function joinSec(h, m, s) { return h * 3600 + m * 60 + s; }
+  function clampSec(sec) { return Math.max(1, Math.min(MAX_SEC, sec)); }
+
+  // 砂の描画
   function drawSand() {
     const ratio = total > 0 ? remaining / total : 0;
-    const topH = 80 * ratio;          // 上の砂の高さ（ガラス上部は y=16〜100）
+    const topH = 80 * ratio;
     topRect.setAttribute("y", 100 - topH);
     topRect.setAttribute("height", topH);
-
-    const botH = 80 * (1 - ratio);    // 下の砂の高さ（ガラス下部は y=204〜120）
+    const botH = 80 * (1 - ratio);
     botRect.setAttribute("y", 204 - botH);
     botRect.setAttribute("height", botH);
   }
 
+  // 表示（入力欄と残り時間）を更新
+  function showTime(sec) {
+    const t = splitSec(sec);
+    inH.value = pad(t.h);
+    inM.value = pad(t.m);
+    inS.value = pad(t.s);
+    slider.value = Math.min(120, Math.max(1, Math.round(sec / 60)));
+  }
+
   function render() {
-    const h = Math.floor(remaining / 3600);
-    const m = Math.floor((remaining % 3600) / 60);
-    const s = remaining % 60;
-    display.textContent = [h, m, s].map(pad).join(":");
+    showTime(remaining);
     drawSand();
   }
 
-  slider.addEventListener("input", () => {
-    total = remaining = Number(slider.value) * 60;
-    minsLabel.textContent = slider.value;
-    display.classList.remove("done");
+  // 設定値を反映（停止中のみ）
+  function setTotal(sec) {
+    total = remaining = clampSec(sec);
+    statusEl.textContent = "";
     render();
+  }
+
+  function isRunning() { return timerId !== null; }
+
+  function lockInputs(locked) {
+    [inH, inM, inS, slider].forEach(el => el.disabled = locked);
+    document.querySelectorAll("button.step").forEach(b => b.disabled = locked);
+  }
+
+  // 入力欄の値から秒数を読み取る
+  function readInputs() {
+    const h = parseInt(inH.value, 10) || 0;
+    const m = parseInt(inM.value, 10) || 0;
+    const s = parseInt(inS.value, 10) || 0;
+    return joinSec(h, m, s);
+  }
+
+  // 入力欄の確定（Enter・フォーカスが外れたとき）
+  function commitInputs() {
+    if (isRunning()) return;
+    setTotal(readInputs());
+  }
+
+  // キーボード入力：数字のみ、Enterで確定、Escで取り消し
+  [inH, inM, inS].forEach(input => {
+    input.addEventListener("focus", () => input.select());
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "");
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); commitInputs(); input.blur(); }
+      if (e.key === "Escape") { e.preventDefault(); render(); input.blur(); }
+      if (e.key === "ArrowUp")   { e.preventDefault(); adjust(input, 1); }
+      if (e.key === "ArrowDown") { e.preventDefault(); adjust(input, -1); }
+    });
+    input.addEventListener("blur", commitInputs);
   });
 
-  function toggle() {
-    if (timerId) {                            // 一時停止
+  // ＋／−ボタン
+  document.querySelectorAll("button.step").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (isRunning()) return;
+      const unit = btn.dataset.unit;
+      const d = Number(btn.dataset.d);
+      const input = unit === "h" ? inH : unit === "m" ? inM : inS;
+      adjust(input, d);
+    });
+  });
+
+  // 1単位増減（時：1時間、分：1分、秒：1秒）
+  function adjust(input, d) {
+    if (isRunning()) return;
+    const unit = input === inH ? "h" : input === inM ? "m" : "s";
+    const step = unit === "h" ? 3600 : unit === "m" ? 60 : 1;
+    const cur = readInputs();
+    // 上限・下限を超えないように
+    setTotal(cur + d * step);
+  }
+
+  // スライダー（停止中のみ）
+  slider.addEventListener("input", () => {
+    if (isRunning()) return;
+    setTotal(Number(slider.value) * 60);
+  });
+
+  // ---- タイマー制御 ----
+  function setRunningUI(running) {
+    lockInputs(running);
+    toggleBtn.textContent = running ? "一時停止" : (remaining < total ? "再開" : "スタート");
+    stream.setAttribute("opacity", running ? 1 : 0);
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (isRunning()) {                  // 一時停止
       clearInterval(timerId); timerId = null;
-      stream.setAttribute("opacity", 0);
+      setRunningUI(false);
       toggleBtn.textContent = "再開";
       return;
     }
     if (remaining <= 0) remaining = total;
-    slider.disabled = true;
-    toggleBtn.textContent = "一時停止";
-    stream.setAttribute("opacity", 1);        // 砂の流れを表示
+    statusEl.textContent = "";
     timerId = setInterval(tick, 1000);
-  }
+    setRunningUI(true);
+  });
 
   function tick() {
     remaining--;
     render();
-    if (remaining <= 0) {                     // 終了
+    if (remaining <= 0) {               // 終了
       clearInterval(timerId); timerId = null;
-      stream.setAttribute("opacity", 0);
-      display.textContent = "終了！";
-      display.classList.add("done");
+      setRunningUI(false);
+      inH.value = inM.value = inS.value = "00";
+      statusEl.textContent = "終了！";
       toggleBtn.textContent = "スタート";
-      slider.disabled = false;
+      document.querySelector(".card:nth-of-type(2)")?.classList.add("done");
     }
   }
 
-  function resetTimer() {
+  resetBtn.addEventListener("click", () => {
     clearInterval(timerId); timerId = null;
     remaining = total;
-    display.classList.remove("done");
-    stream.setAttribute("opacity", 0);
-    toggleBtn.textContent = "スタート";
-    slider.disabled = false;
+    statusEl.textContent = "";
+    setRunningUI(false);
     render();
-  }
+  });
 
   render();
 </script>
