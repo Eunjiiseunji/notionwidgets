@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock & Timer</title>
+<style>
+  body {
+    margin: 0; padding: 12px;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: #f3ecdf; color: #5a4636;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .card {
+    background: #fffdf7; border-radius: 18px; padding: 16px;
+    width: 100%; max-width: 340px; box-sizing: border-box;
+    text-align: center; box-shadow: 0 3px 8px rgba(90,70,54,.12);
+  }
+  #clock { font-size: 2.4rem; font-weight: 700; letter-spacing: .05em; }
+  #date { font-size: .9rem; opacity: .7; }
+  #display { font-size: 2.8rem; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .done { color: #c0785a; animation: blink 1s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  input[type=range] { width: 100%; accent-color: #8fb08a; }
+  .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  button {
+    border: none; border-radius: 999px; padding: 8px 16px;
+    background: #8fb08a; color: #fff; font-size: .95rem; cursor: pointer;
+  }
+  button.sub { background: #dcb99a; }
+  button:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="clock">--:--:--</div>
+  <div id="date"></div>
+</div>
+
+<div class="card">
+  <div id="display">00:10:00</div>
+  <input type="range" id="slider" min="1" max="120" value="10">
+  <div><span id="mins">10</span> 分</div>
+  <div class="row">
+    <button id="toggleBtn" onclick="toggle()">スタート</button>
+    <button class="sub" onclick="resetTimer()">リセット</button>
+  </div>
+</div>
+
+<script>
+  // ---- 時計 ----
+  const DAYS = ["日","月","火","水","木","金","土"];
+  const pad = n => String(n).padStart(2, "0");
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    document.getElementById("date").textContent =
+      `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}（${DAYS[now.getDay()]}）`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ---- タイマー ----
+  const slider    = document.getElementById("slider");
+  const display   = document.getElementById("display");
+  const minsLabel = document.getElementById("mins");
+  const toggleBtn = document.getElementById("toggleBtn");
+  let total = 10 * 60, remaining = total, timerId = null;
+
+  function render() {
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor((remaining % 3600) / 60);
+    const s = remaining % 60;
+    display.textContent = [h, m, s].map(pad).join(":");
+  }
+
+  // スライダーで時間を設定（動作中は無効）
+  slider.addEventListener("input", () => {
+    total = remaining = Number(slider.value) * 60;
+    minsLabel.textContent = slider.value;
+    display.classList.remove("done");
+    render();
+  });
+
+  function toggle() {
+    if (timerId) {                       // 一時停止
+      clearInterval(timerId); timerId = null;
+      toggleBtn.textContent = "再開";
+      return;
+    }
+    if (remaining <= 0) remaining = total;
+    slider.disabled = true;
+    toggleBtn.textContent = "一時停止";
+    timerId = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    remaining--;
+    render();
+    if (remaining <= 0) {                // 終了
+      clearInterval(timerId); timerId = null;
+      display.textContent = "終了！";
+      display.classList.add("done");
+      toggleBtn.textContent = "スタート";
+      slider.disabled = false;
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerId); timerId = null;
+    remaining = total;
+    display.classList.remove("done");
+    render();
+    toggleBtn.textContent = "スタート";
+    slider.disabled = false;
+  }
+
+  render();
+</script>
+</body>
+</html>
