@@ -39,10 +39,6 @@
     gap: 4px; margin: 10px 0 4px;
   }
   .unit { display: flex; flex-direction: column; align-items: center; }
-  .unit button.step {
-    width: 36px; height: 26px; padding: 0; border-radius: 8px;
-    background: #cdb8a5; color: var(--brown-dark); font-size: 1rem; line-height: 1;
-  }
   .unit input.num {
     width: 62px; height: 52px; text-align: center;
     font-size: 2rem; font-family: inherit; font-variant-numeric: tabular-nums;
@@ -54,12 +50,14 @@
   .unit input.num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .unit input.num:hover { background: rgba(255,255,255,.4); }
   .unit input.num:focus { outline: none; border-color: var(--brown); background: #fff; }
+  .unit input.num:disabled { opacity: .6; }
   .unit .label { font-size: .75rem; opacity: .7; }
   .colon { font-size: 2rem; color: var(--brown-dark); padding-bottom: 14px; }
 
-  .done { color: #b06d52; animation: blink 1s steps(2, start) infinite; }
-  @keyframes blink { to { visibility: hidden; } }
-  #status { font-size: .9rem; min-height: 1.2em; opacity: .8; }
+  #status {
+    font-size: 1.6rem; font-weight: bold; letter-spacing: .05em;
+    color: #b06d52; min-height: 2em; margin-top: 6px;
+  }
 
   input[type=range] { width: 100%; accent-color: var(--brown); margin-top: 8px; }
   .row { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
@@ -109,7 +107,7 @@
   </svg>
 
   <!-- 時・分・秒の入力欄 -->
-   <div class="time-edit">
+  <div class="time-edit">
     <div class="unit">
       <input class="num" id="inH" type="text" inputmode="numeric" maxlength="2" value="00">
       <span class="label">時</span>
@@ -125,7 +123,7 @@
       <span class="label">秒</span>
     </div>
   </div>
-  
+
   <div id="status"></div>
 
   <input type="range" id="slider" min="1" max="120" value="10">
@@ -205,7 +203,7 @@
     botRect.setAttribute("height", botH);
   }
 
-  // 表示（入力欄と残り時間）を更新
+  // 表示（入力欄とスライダー）を更新
   function showTime(sec) {
     const t = splitSec(sec);
     inH.value = pad(t.h);
@@ -230,7 +228,6 @@
 
   function lockInputs(locked) {
     [inH, inM, inS, slider].forEach(el => el.disabled = locked);
-    document.querySelectorAll("button.step").forEach(b => b.disabled = locked);
   }
 
   // 入力欄の値から秒数を読み取る
@@ -247,7 +244,15 @@
     setTotal(readInputs());
   }
 
-  // キーボード入力：数字のみ、Enterで確定、Escで取り消し
+  // 1単位増減（時：1時間、分：1分、秒：1秒）
+  function adjust(input, d) {
+    if (isRunning()) return;
+    const unit = input === inH ? "h" : input === inM ? "m" : "s";
+    const step = unit === "h" ? 3600 : unit === "m" ? 60 : 1;
+    setTotal(readInputs() + d * step);
+  }
+
+  // キーボード入力：数字のみ、Enterで確定、Escで取り消し、↑↓で増減
   [inH, inM, inS].forEach(input => {
     input.addEventListener("focus", () => input.select());
     input.addEventListener("input", () => {
@@ -262,16 +267,6 @@
     input.addEventListener("blur", commitInputs);
   });
 
-  // 1単位増減（時：1時間、分：1分、秒：1秒）
-  function adjust(input, d) {
-    if (isRunning()) return;
-    const unit = input === inH ? "h" : input === inM ? "m" : "s";
-    const step = unit === "h" ? 3600 : unit === "m" ? 60 : 1;
-    const cur = readInputs();
-    // 上限・下限を超えないように
-    setTotal(cur + d * step);
-  }
-
   // スライダー（停止中のみ）
   slider.addEventListener("input", () => {
     if (isRunning()) return;
@@ -281,7 +276,6 @@
   // ---- タイマー制御 ----
   function setRunningUI(running) {
     lockInputs(running);
-    toggleBtn.textContent = running ? "一時停止" : (remaining < total ? "再開" : "スタート");
     stream.setAttribute("opacity", running ? 1 : 0);
   }
 
@@ -296,6 +290,7 @@
     statusEl.textContent = "";
     timerId = setInterval(tick, 1000);
     setRunningUI(true);
+    toggleBtn.textContent = "一時停止";
   });
 
   function tick() {
@@ -305,9 +300,8 @@
       clearInterval(timerId); timerId = null;
       setRunningUI(false);
       inH.value = inM.value = inS.value = "00";
-      statusEl.textContent = "終了！";
+      statusEl.textContent = "Finish!";
       toggleBtn.textContent = "スタート";
-      document.querySelector(".card:nth-of-type(2)")?.classList.add("done");
     }
   }
 
@@ -316,6 +310,7 @@
     remaining = total;
     statusEl.textContent = "";
     setRunningUI(false);
+    toggleBtn.textContent = "スタート";
     render();
   });
 
