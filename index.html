@@ -109,29 +109,23 @@
   </svg>
 
   <!-- 時・分・秒の入力欄 -->
-  <div class="time-edit">
+   <div class="time-edit">
     <div class="unit">
-      <button class="step" data-unit="h" data-d="1" aria-label="時間を増やす">＋</button>
       <input class="num" id="inH" type="text" inputmode="numeric" maxlength="2" value="00">
-      <button class="step" data-unit="h" data-d="-1" aria-label="時間を減らす">−</button>
       <span class="label">時</span>
     </div>
     <div class="colon">:</div>
     <div class="unit">
-      <button class="step" data-unit="m" data-d="1" aria-label="分を増やす">＋</button>
       <input class="num" id="inM" type="text" inputmode="numeric" maxlength="3" value="10">
-      <button class="step" data-unit="m" data-d="-1" aria-label="分を減らす">−</button>
       <span class="label">分</span>
     </div>
     <div class="colon">:</div>
     <div class="unit">
-      <button class="step" data-unit="s" data-d="1" aria-label="秒を増やす">＋</button>
       <input class="num" id="inS" type="text" inputmode="numeric" maxlength="2" value="00">
-      <button class="step" data-unit="s" data-d="-1" aria-label="秒を減らす">−</button>
       <span class="label">秒</span>
     </div>
   </div>
-
+  
   <div id="status"></div>
 
   <input type="range" id="slider" min="1" max="120" value="10">
@@ -266,17 +260,6 @@
       if (e.key === "ArrowDown") { e.preventDefault(); adjust(input, -1); }
     });
     input.addEventListener("blur", commitInputs);
-  });
-
-  // ＋／−ボタン
-  document.querySelectorAll("button.step").forEach(btn => {
-    btn.addEventListener("click", () => {
-      if (isRunning()) return;
-      const unit = btn.dataset.unit;
-      const d = Number(btn.dataset.d);
-      const input = unit === "h" ? inH : unit === "m" ? inM : inS;
-      adjust(input, d);
-    });
   });
 
   // 1単位増減（時：1時間、分：1分、秒：1秒）
